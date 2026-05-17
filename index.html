@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>520 · 我们的爱情请柬</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&display=swap');
+
+    /* ===== Reset ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Serif SC', 'PingFang SC', 'Microsoft YaHei', serif;
+      background: #fdf5ef;
+      color: #3d2b1f;
+      user-select: none;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    ::-webkit-scrollbar { display: none; }
+
+    /* 防止浏览器下拉刷新干扰 */
+    .scroll-container {
+      overscroll-behavior: none;
+    }
+
+    :root {
+      --pink: #e08aa0;
+      --deep-pink: #d47088;
+      --gold: #c4a06e;
+      --cream: #fdf5ef;
+      --dark: #f5ece5;
+      --wine: #8b5a5a;
+      --bg-light: #fdf5ef;
+      --bg-card: #faf2ea;
+      --text-dark: #3d2b1f;
+      --text-mid: #7a6a5e;
+      --text-light: #b5a89c;
+    }
+
+    /* ===== 全屏滚动容器 ===== */
+    .scroll-container {
+      width: 100%; height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+    .scroll-wrapper {
+      transition: transform 0.9s cubic-bezier(0.86, 0, 0.07, 1);
+      will-change: transform;
+    }
+
+    /* ===== 每一页 ===== */
+    .section {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ===== 页面侧边指示器 ===== */
+    .page-indicator {
+      position: fixed;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .page-indicator .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.12);
+      transition: all 0.4s ease;
+      cursor: pointer;
+    }
+    .page-indicator .dot.active {
+      background: var(--pink);
+      box-shadow: 0 0 10px rgba(224,138,160,0.4);
+      transform: scale(1.4);
+    }
+
+    /* ===== 音乐按钮 ===== */
+    .music-btn {
+      position: fixed;
+      top: 20px; right: 20px;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0,0,0,0.1);
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(10px);
+      color: var(--text-mid);
+      font-size: 16px;
+      cursor: pointer;
+      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s ease;
+    }
+    .music-btn:hover { border-color: var(--pink); color: var(--pink); }
+    .music-btn.playing { animation: discSpin 4s linear infinite; }
+    @keyframes discSpin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+    /* ================================================================
+       第1页：封面（新样式：顶部导航 + 全屏背景 + 底部信息栏）
+    ================================================================ */
+    #sec-cover {
+      background: var(--bg-light);
+    }
+    /* 全屏背景照片 */
+    .cover-bg {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      overflow: hidden;
+      background-image: url('images/521.png');
+      background-size: cover;
+      background-position: center;
+    }
+    .cover-bg .photo-placeholder {
+      width: 100%; height: 100%;
+      background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 80px;
+      transition: all 1s ease;
+      cursor: pointer;
+    }
+    .cover-bg .photo-placeholder span {
+      opacity: 0;  /* 隐藏占位emoji，背景图作为默认封面 */
+    }
+    .cover-bg .photo-placeholder img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    /* 半透明遮罩 — 浅色版本 */
+    .cover-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(180deg,
+        rgba(245,236,232,0.3) 0%,
+        rgba(245,236,232,0.15) 35%,
+        rgba(245,236,232,0.2) 65%,
+        rgba(253,245,239,0.6) 100%
+      );
+    }
+
+    /* ===== 顶部导航栏 ===== */
+    .cover-topbar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 3;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(180deg, rgba(253,245,239,0.75) 0%, transparent 100%);
+    }
+    .cover-topbar .tb-left {
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: var(--text-mid);
+      font-weight: 300;
+    }
+    .cover-topbar .tb-right {
+      display: flex;
+      gap: 18px;
+      font-size: 12px;
+      color: var(--text-light);
+      letter-spacing: 1px;
+    }
+    .cover-topbar .tb-right span {
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+    .cover-topbar .tb-right span:hover { color: var(--pink); }
+
+    /* ===== 中央内容（底部毛玻璃卡片） ===== */
+    .cover-content {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      text-align: center;
+      padding: 18px 24px 16px;
+      max-width: 360px;
+      width: 80%;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .cover-ornament {
+      color: var(--gold);
+      font-size: 11px;
+      letter-spacing: 8px;
+      opacity: 0;
+      margin-bottom: 4px;
+      animation: fadeSlideUp 1s ease 0.3s forwards;
+    }
+    .cover-calligraphy {
+      font-size: clamp(32px, 8vw, 52px);
+      font-weight: 300;
+      letter-spacing: 10px;
+      color: var(--text-dark);
+      opacity: 0;
+      margin-bottom: 2px;
+      line-height: 1.2;
+      animation: fadeSlideUp 1s ease 0.5s forwards;
+      font-family: 'Noto Serif SC', serif;
+    }
+    .cover-calligraphy .small {
+      display: block;
+      font-size: 0.4em;
+      letter-spacing: 8px;
+      color: var(--gold);
+      margin-top: 2px;
+      font-weight: 300;
+    }
+    .cover-names {
+      font-size: clamp(16px, 3.5vw, 24px);
+      font-weight: 300;
+      letter-spacing: 8px;
+      color: var(--text-dark);
+      margin: 0 0 6px;
+      opacity: 0;
+      animation: fadeSlideUp 1s ease 0.7s forwards;
+    }
+    .cover-names .heart-icon {
+      display: inline-block;
+      color: var(--pink);
+      margin: 0 6px;
+      font-size: 0.8em;
+      animation: finalHeartPulse 2s ease infinite;
+    }
+    .cover-date {
+      font-size: 12px;
+      letter-spacing: 5px;
+      color: var(--text-mid);
+      opacity: 0;
+      margin-bottom: 10px;
+      animation: fadeSlideUp 1s ease 0.9s forwards;
+    }
+    .cover-date .line {
+      display: inline-block;
+      width: 20px; height: 1px;
+      background: rgba(0,0,0,0.12);
+      vertical-align: middle;
+      margin: 0 6px;
+    }
+    .open-btn {
+      display: inline-block;
+      padding: 8px 36px;
+      border: 1px solid var(--pink);
+      color: var(--pink);
+      font-size: 12px;
+      letter-spacing: 5px;
+      background: rgba(224,138,160,0.08);
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.5s ease;
+      opacity: 0;
+      animation: fadeSlideUp 1s ease 1.1s forwards;
+    }
+    .open-btn:hover {
+      background: var(--pink);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(224,138,160,0.25);
+    }
+    /* ================================================================
+       第2页：爱情宣言
+    ================================================================ */
+    #sec-declaration {
+      background: linear-gradient(180deg, var(--bg-light), #f5eae5, var(--bg-light));
+    }
+    .deco-flower {
+      position: absolute;
+      opacity: 0.08;
+      font-size: 200px;
+      pointer-events: none;
+    }
+    .deco-flower.tl { top: -40px; left: -30px; transform: rotate(-15deg); }
+    .deco-flower.br { bottom: -40px; right: -30px; transform: rotate(165deg); }
+    .declaration-content {
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      z-index: 2;
+    }
+    .declaration-title {
+      font-size: 13px;
+      letter-spacing: 8px;
+      color: var(--gold);
+      margin-bottom: 40px;
+    }
+    .declaration-text {
+      font-size: clamp(18px, 4vw, 24px);
+      font-weight: 300;
+      line-height: 2.2;
+      color: var(--text-dark);
+      letter-spacing: 2px;
+    }
+    .declaration-text .highlight {
+      color: var(--pink);
+      position: relative;
+    }
+    .declaration-text .highlight::after {
+      content: '';
+      position: absolute;
+      bottom: 2px; left: 0; right: 0;
+      height: 1px;
+      background: var(--pink);
+      opacity: 0.4;
+    }
+    .declaration-divider {
+      margin: 40px auto;
+      width: 60px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .declaration-sub {
+      font-size: 14px;
+      color: var(--text-light);
+      letter-spacing: 4px;
+      line-height: 2;
+    }
+
+    /* ================================================================
+       第3页：我们的故事（时间轴）
+    ================================================================ */
+    #sec-story {
+      background: linear-gradient(180deg, var(--bg-light), #f5eae5, var(--bg-light));
+    }
+    .story-container {
+      max-width: 520px;
+      width: 90%;
+      z-index: 2;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding-right: 10px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .story-container::-webkit-scrollbar { display: none; }
+    .story-title {
+      text-align: center;
+      font-size: 13px;
+      letter-spacing: 8px;
+      color: var(--gold);
+      margin-bottom: 30px;
+    }
+    .story-title .sub {
+      font-size: 11px;
+      color: var(--text-light);
+      letter-spacing: 2px;
+      margin-top: 8px;
+    }
+
+    /* ===== 逐题闯关问答 ===== */
+    .quiz-container {
+      max-width: 460px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    /* 进度条 */
+    .quiz-progress {
+      margin-bottom: 30px;
+    }
+    .quiz-progress .qp-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(0,0,0,0.06);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .quiz-progress .qp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink), #f0a0b8);
+      border-radius: 2px;
+      transition: width 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .quiz-progress .qp-label {
+      font-size: 12px;
+      color: var(--text-light);
+      letter-spacing: 2px;
+      margin-top: 8px;
+    }
+    /* 问题卡片 */
+    .quiz-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px 28px 32px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+      border: 1px solid rgba(0,0,0,0.03);
+      min-height: 300px;
+      position: relative;
+      overflow: hidden;
+    }
+    .quiz-card .qc-number {
+      display: inline-block;
+      width: 36px; height: 36px;
+      line-height: 36px;
+      border-radius: 50%;
+      background: var(--pink);
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .quiz-card .qc-question {
+      font-size: 20px;
+      color: var(--text-dark);
+      line-height: 1.7;
+      margin-bottom: 28px;
+      font-weight: 300;
+      min-height: 60px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* 选项列表 */
+    .qc-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .qc-option {
+      display: block;
+      padding: 14px 18px;
+      border: 1.5px solid rgba(0,0,0,0.06);
+      border-radius: 12px;
+      font-size: 15px;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+      background: var(--bg-card);
+      font-family: inherit;
+      line-height: 1.5;
+    }
+    .qc-option:hover { border-color: rgba(224,138,160,0.3); background: rgba(224,138,160,0.03); }
+    .qc-option.selected {
+      border-color: var(--pink);
+      background: rgba(224,138,160,0.08);
+      box-shadow: 0 0 0 2px rgba(224,138,160,0.1);
+    }
+    .qc-option .qco-letter {
+      display: inline-block;
+      width: 26px; height: 26px;
+      line-height: 26px;
+      text-align: center;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.04);
+      font-size: 13px;
+      margin-right: 12px;
+      color: var(--text-mid);
+      transition: all 0.3s ease;
+    }
+    .qc-option.selected .qco-letter {
+      background: var(--pink);
+      color: #fff;
+    }
+    .qc-option .qco-text {
+      display: inline;
+    }
+    .quiz-card .qc-btn {
+      display: inline-block;
+      padding: 12px 40px;
+      border: none;
+      background: var(--pink);
+      color: #fff;
+      font-size: 14px;
+      letter-spacing: 3px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    .quiz-card .qc-btn:hover { background: #d47088; transform: translateY(-1px); box-shadow: 0 4px 15px rgba(224,138,160,0.25); }
+    .quiz-card .qc-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    /* 答对/答错反馈 */
+    .qc-feedback {
+      font-size: 14px;
+      margin-top: 14px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      display: none;
+      letter-spacing: 1px;
+    }
+    .qc-feedback.show { display: block; }
+    .qc-feedback.correct {
+      color: #3a8a5c;
+      background: rgba(58,138,92,0.06);
+    }
+    .qc-feedback.wrong {
+      color: #c0392b;
+      background: rgba(192,57,43,0.06);
+    }
+    .qc-option.wrong {
+      border-color: rgba(192,57,43,0.3);
+      background: rgba(192,57,43,0.05);
+    }
+    .qc-option.correct {
+      border-color: rgba(58,138,92,0.3);
+      background: rgba(58,138,92,0.05);
+    }
+    .qc-option.correct .qco-letter {
+      background: #3a8a5c;
+      color: #fff;
+    }
+
+    /* 错误抖动 */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .qc-option.shake {
+      animation: shake 0.4s ease;
+    }
+    /* 已完成效果 */
+    .quiz-card .qc-done {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0;
+    }
+    .quiz-card .qc-done .check {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    .quiz-card .qc-done .check-label {
+      font-size: 13px;
+      color: var(--text-mid);
+      letter-spacing: 2px;
+    }
+    /* 翻页切换动画 */
+    .quiz-card .qc-slide {
+      transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .quiz-card .qc-slide.exit {
+      opacity: 0;
+      transform: translateX(-40px);
+    }
+    .quiz-card .qc-slide.enter {
+      opacity: 0;
+      transform: translateX(40px);
+    }
+    .quiz-card .qc-slide.enter.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    /* 全部完成 */
+    .quiz-complete {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0;
+    }
+    .quiz-complete.show { display: flex; }
+    .quiz-complete .qc-big-icon { font-size: 72px; margin-bottom: 16px; }
+    .quiz-complete .qc-title {
+      font-size: 24px;
+      font-weight: 300;
+      color: var(--pink);
+      letter-spacing: 4px;
+      margin-bottom: 10px;
+    }
+    .quiz-complete .qc-sub {
+      font-size: 14px;
+      color: var(--text-mid);
+      letter-spacing: 2px;
+      line-height: 1.8;
+    }
+
+    /* 奖励展示 */
+    .quiz-reward {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+    }
+    .quiz-reward.show { display: flex; }
+    .quiz-reward .qr-label {
+      font-size: 18px;
+      font-weight: 300;
+      color: var(--pink);
+      letter-spacing: 4px;
+      margin-bottom: 16px;
+    }
+    .quiz-reward .qr-img-wrap {
+      width: 100%;
+      max-width: 300px;
+      max-height: 42vh;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    .quiz-reward .qr-img-wrap img,
+    .quiz-reward .qr-img-wrap video {
+      width: 100%;
+      max-height: 42vh;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .quiz-reward .qr-btn {
+      padding: 10px 36px;
+      border: none;
+      background: var(--pink);
+      color: #fff;
+      font-size: 14px;
+      letter-spacing: 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    .quiz-reward .qr-btn:hover { background: #d47088; transform: translateY(-1px); }
+    @keyframes rewardPop {
+      0% { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .quiz-reward.show img { animation: rewardPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+    /* ================================================================
+       第4页：打地鼠小游戏
+    ================================================================ */
+    #sec-gallery {
+      background: linear-gradient(180deg, var(--bg-light), #f5eae5, var(--bg-light));
+    }
+    .mole-container {
+      max-width: 460px;
+      width: 92%;
+      z-index: 2;
+      text-align: center;
+    }
+    .mole-title {
+      font-size: 20px;
+      font-weight: 300;
+      color: var(--pink);
+      letter-spacing: 6px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .mole-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+      padding: 0 4px;
+    }
+    .mole-header .mh-item {
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 18px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      min-width: 80px;
+    }
+    .mole-header .mh-label {
+      font-size: 11px;
+      color: var(--text-light);
+      letter-spacing: 2px;
+    }
+    .mole-header .mh-value {
+      font-size: 24px;
+      font-weight: 300;
+      color: var(--pink);
+      letter-spacing: 2px;
+    }
+    .mole-header .mh-value.time { color: var(--text-dark); }
+
+    .mole-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .mole-hole {
+      aspect-ratio: 1;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+      border: 2px solid rgba(0,0,0,0.04);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mole-hole .mh-bg {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: rgba(0,0,0,0.06);
+      background: linear-gradient(135deg, #f8f0ec, #fcf5f0);
+    }
+    .mole-hole .mh-mole {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(224,138,160,0.06);
+    }
+    .mole-hole.active .mh-mole {
+      display: flex;
+    }
+    .mole-hole .mh-mole img {
+      width: 80%;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+      animation: molePop 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    @keyframes molePop {
+      0% { transform: scale(0); }
+      100% { transform: scale(1); }
+    }
+    .mole-hole.hit {
+      animation: moleHit 0.3s ease;
+      border-color: var(--pink);
+    }
+    @keyframes moleHit {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(0.85); }
+      60% { transform: scale(1.05); }
+    }
+
+    /* 击中反馈：啊！ */
+    .hit-feedback {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 32px;
+      font-weight: bold;
+      color: #ff4757;
+      pointer-events: none;
+      z-index: 10;
+      animation: hitAh 0.7s ease forwards;
+      text-shadow: 0 0 10px rgba(255,71,87,0.3);
+    }
+    @keyframes hitAh {
+      0% { opacity: 1; transform: translateX(-50%) translateY(0) scale(0.5); }
+      30% { opacity: 1; transform: translateX(-50%) translateY(-20px) scale(1.2); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-60px) scale(1); }
+    }
+
+    .mole-btn {
+      display: inline-block;
+      padding: 14px 48px;
+      border: none;
+      background: var(--pink);
+      color: #fff;
+      font-size: 16px;
+      letter-spacing: 5px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    .mole-btn:hover { background: #d47088; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(224,138,160,0.25); }
+
+    .mole-end {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 0;
+    }
+    .mole-end.show { display: flex; }
+    .mole-end .me-icon { font-size: 64px; margin-bottom: 12px; }
+    .mole-end .me-title {
+      font-size: 24px;
+      font-weight: 300;
+      color: var(--pink);
+      letter-spacing: 4px;
+    }
+    .mole-end .me-score {
+      font-size: 42px;
+      font-weight: 300;
+      color: var(--text-dark);
+      margin: 8px 0;
+    }
+    .mole-end .me-sub {
+      font-size: 14px;
+      color: var(--text-light);
+      letter-spacing: 2px;
+      margin-bottom: 18px;
+    }
+    .mole-end .me-btn {
+      padding: 12px 40px;
+      border: 1px solid var(--pink);
+      background: transparent;
+      color: var(--pink);
+      font-size: 14px;
+      letter-spacing: 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    .mole-end .me-btn:hover { background: var(--pink); color: #fff; }
+
+    /* ================================================================
+       第5页：情书
+    ================================================================ */
+    #sec-letter {
+      background: linear-gradient(180deg, var(--bg-light), #f5eae5, var(--bg-light));
+    }
+    .letter-wrap {
+      max-width: 480px;
+      width: 90%;
+      z-index: 2;
+    }
+    .letter-envelope {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .letter-envelope .stamp {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 16px;
+    }
+    .letter-envelope .envelope-text {
+      font-size: 13px;
+      letter-spacing: 8px;
+      color: var(--gold);
+    }
+    .letter-card {
+      background: linear-gradient(135deg, #faf5ee, #f0e8d8);
+      border-radius: 4px;
+      padding: 40px 32px;
+      position: relative;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+    }
+    .letter-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 24px; right: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201,169,110,0.4), transparent);
+    }
+    .letter-card .letter-heading {
+      text-align: center;
+      font-size: 22px;
+      color: #8b5a5a;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+    .letter-card .letter-deco {
+      text-align: center;
+      color: var(--gold);
+      font-size: 16px;
+      margin-bottom: 24px;
+      opacity: 0.5;
+    }
+    .letter-card .letter-body {
+      color: #5c3a2e;
+      font-size: 15px;
+      line-height: 2.2;
+      text-indent: 2em;
+    }
+    .letter-card .letter-body p { margin-bottom: 12px; }
+    .letter-card .letter-sign {
+      text-align: right;
+      margin-top: 24px;
+      color: #8b5a5a;
+      font-size: 14px;
+      font-style: italic;
+    }
+    .letter-card .wax-seal {
+      position: absolute;
+      bottom: -20px; right: 30px;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--pink), #d47088);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 4px 15px rgba(224,138,160,0.3);
+    }
+
+    /* ================================================================
+       第6页：在一起的日子
+    ================================================================ */
+    #sec-counter {
+      background: linear-gradient(180deg, var(--bg-light), #f5eae5, var(--bg-light));
+    }
+    .counter-content {
+      text-align: center;
+      z-index: 2;
+      padding: 20px;
+    }
+    .counter-label {
+      font-size: 13px;
+      letter-spacing: 8px;
+      color: var(--gold);
+      margin-bottom: 50px;
+    }
+    .counter-days {
+      font-size: clamp(72px, 18vw, 140px);
+      font-weight: 300;
+      color: var(--pink);
+      line-height: 1;
+      text-shadow: 0 0 40px rgba(224,138,160,0.15);
+    }
+    .counter-unit {
+      font-size: 14px;
+      letter-spacing: 6px;
+      color: var(--text-light);
+      margin-top: 10px;
+    }
+    .counter-detail {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 50px;
+    }
+    .counter-detail .cd-item { text-align: center; }
+    .counter-detail .cd-num {
+      font-size: 28px;
+      font-weight: 300;
+      color: var(--text-dark);
+    }
+    .counter-detail .cd-label {
+      font-size: 11px;
+      color: var(--text-light);
+      letter-spacing: 2px;
+      margin-top: 4px;
+    }
+    .counter-date-start {
+      margin-top: 50px;
+      font-size: 13px;
+      letter-spacing: 4px;
+      color: var(--text-light);
+    }
+
+    /* ================================================================
+       第7页：最终告白
+    ================================================================ */
+    #sec-final {
+      background: linear-gradient(180deg, var(--bg-light), #f5eae5, var(--bg-light));
+    }
+    .final-content {
+      text-align: center;
+      z-index: 2;
+      padding: 20px;
+    }
+    .final-heart {
+      font-size: clamp(64px, 16vw, 120px);
+      display: block;
+      color: var(--pink);
+      animation: finalHeartPulse 1.8s ease infinite;
+      filter: drop-shadow(0 0 40px rgba(224,138,160,0.3));
+      margin-bottom: 30px;
+    }
+    @keyframes finalHeartPulse {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.12); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.06); }
+    }
+    .final-text {
+      font-size: clamp(24px, 5vw, 40px);
+      font-weight: 300;
+      letter-spacing: 6px;
+      margin-bottom: 16px;
+      color: var(--text-dark);
+    }
+    .final-text .name {
+      color: var(--pink);
+    }
+    .final-sub {
+      font-size: 15px;
+      letter-spacing: 4px;
+      color: var(--text-light);
+      margin-bottom: 40px;
+    }
+    .final-flowers {
+      font-size: 22px;
+      letter-spacing: 12px;
+    }
+
+    /* ================================================================
+       灯箱 Lightbox
+    ================================================================ */
+    .lightbox {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(253,245,239,0.95);
+      backdrop-filter: blur(30px);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox.show { display: flex; }
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 4px;
+      animation: lbZoom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes lbZoom {
+      from { transform: scale(0.6); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .lightbox .lb-close {
+      position: absolute;
+      top: 20px; right: 20px;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.1);
+      background: rgba(255,255,255,0.7);
+      color: var(--text-mid);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s ease;
+    }
+    .lightbox .lb-close:hover { background: var(--pink); color: #fff; border-color: var(--pink); }
+
+    /* ================================================================
+       花瓣飘落
+    ================================================================ */
+    .petals-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 100;
+      overflow: hidden;
+    }
+    .petal {
+      position: absolute;
+      font-size: 16px;
+      opacity: 0;
+      animation: petalFall linear infinite;
+    }
+    @keyframes petalFall {
+      0% { transform: translateY(-10vh) rotate(0deg) translateX(0); opacity: 0; }
+      10% { opacity: 0.5; }
+      50% { transform: translateY(50vh) rotate(360deg) translateX(30px); opacity: 0.3; }
+      90% { opacity: 0.12; }
+      100% { transform: translateY(110vh) rotate(720deg) translateX(-20px); opacity: 0; }
+    }
+
+    /* ================================================================
+       照片上传弹窗
+    ================================================================ */
+    .upload-modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(253,245,239,0.9);
+      backdrop-filter: blur(20px);
+      z-index: 400;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .upload-modal.show { display: flex; }
+    .upload-modal .modal-box {
+      max-width: 400px;
+      width: 100%;
+      background: #fff;
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 12px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+    }
+    .upload-modal h3 {
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--text-dark);
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+    }
+    .upload-modal p {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 24px;
+    }
+    .upload-area {
+      display: block;
+      width: 100%;
+      height: 140px;
+      border: 1.5px dashed rgba(0,0,0,0.12);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text-light);
+      font-size: 13px;
+      background: var(--bg-card);
+    }
+    .upload-area:hover { border-color: var(--pink); background: rgba(224,138,160,0.04); }
+    .upload-area .up-icon { font-size: 32px; margin-bottom: 8px; }
+    .upload-area input[type="file"] { display: none; }
+    .modal-close-btn {
+      margin-top: 20px;
+      padding: 10px 30px;
+      border: 1px solid rgba(0,0,0,0.1);
+      background: transparent;
+      color: var(--text-mid);
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      letter-spacing: 2px;
+      transition: all 0.3s ease;
+    }
+    .modal-close-btn:hover { border-color: var(--pink); color: var(--pink); }
+
+    /* ================================================================
+       通用动画
+    ================================================================ */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    /* 元素入场（由JS控制） */
+    .anim-item {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .anim-item.shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* 照片汇入效果 */
+    .anim-photo {
+      opacity: 0;
+      transform: scale(0.85) translateY(30px);
+      transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .anim-photo.shown {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .anim-photo.from-left {
+      transform: translateX(-60px) scale(0.9);
+    }
+    .anim-photo.from-left.shown {
+      transform: translateX(0) scale(1);
+    }
+    .anim-photo.from-right {
+      transform: translateX(60px) scale(0.9);
+    }
+    .anim-photo.from-right.shown {
+      transform: translateX(0) scale(1);
+    }
+    .anim-photo.zoom-in {
+      transform: scale(0.4);
+    }
+    .anim-photo.zoom-in.shown {
+      transform: scale(1);
+    }
+    .anim-photo.rotate-in {
+      transform: perspective(600px) rotateY(30deg) scale(0.8);
+    }
+    .anim-photo.rotate-in.shown {
+      transform: perspective(600px) rotateY(0deg) scale(1);
+    }
+
+    /* ================================================================
+       触摸设备优化
+    ================================================================ */
+    /* 禁用 hover 残影（触屏设备） */
+    @media (hover: none) and (pointer: coarse) {
+      .gallery-item:hover {
+        transform: none !important;
+        box-shadow: none !important;
+      }
+      .gallery-item .overlay {
+        transform: translateY(0) !important;
+        opacity: 0.8;
+      }
+      .cover-topbar .tb-right span {
+        padding: 6px 4px;
+        -webkit-tap-highlight-color: rgba(224,138,160,0.15);
+      }
+      .open-btn, .modal-close-btn, .music-btn, .lb-close, .page-indicator .dot,
+      .quiz-card .qc-btn, .qc-option {
+        -webkit-tap-highlight-color: rgba(224,138,160,0.2);
+      }
+      .upload-area { cursor: pointer; }
+    }
+
+    /* 滚动容器惯性滚动 */
+    .story-container, .gallery-container {
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+    }
+
+    /* 防误触 */
+    .cover-topbar .tb-right span {
+      touch-action: manipulation;
+    }
+    .open-btn, .modal-close-btn, .music-btn, .page-indicator .dot,
+    .quiz-card .qc-btn, .qc-option {
+      touch-action: manipulation;
+    }
+
+    /* ================================================================
+       响应式 — 全面移动端优化
+    ================================================================ */
+    /* 安全区域（适配 iPhone 刘海/底部黑条） */
+    @supports (padding: max(0px)) {
+      .cover-topbar { padding: max(16px, env(safe-area-inset-top)) 24px; }
+      .cover-content { bottom: max(40px, env(safe-area-inset-bottom)); }
+      .music-btn { top: max(20px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); }
+      .upload-modal .modal-box { padding-bottom: max(36px, env(safe-area-inset-bottom)); }
+    }
+
+    /* 平板和小手机通用 */
+    @media (max-width: 768px) {
+      .page-indicator { right: 8px; gap: 8px; }
+      .page-indicator .dot { width: 6px; height: 6px; }
+      .cover-topbar .tb-right { gap: 12px; font-size: 11px; }
+      .cover-calligraphy { letter-spacing: 8px; }
+      .cover-names { letter-spacing: 6px; }
+      .gallery-row1 { grid-template-rows: 150px 150px; }
+      .gallery-row2 { grid-template-rows: 120px; }
+      .gallery-row3 { grid-template-rows: 150px; }
+      .gallery-row4 { grid-template-rows: 140px; }
+      .gallery-row5 { grid-template-rows: 150px; }
+      .counter-detail { gap: 24px; }
+      .anim-photo { transition-duration: 0.5s; }
+    }
+
+    /* 小手机 */
+    @media (max-width: 480px) {
+      .cover-topbar { padding: 12px 16px; flex-direction: column; gap: 4px; }
+      .cover-topbar .tb-left { font-size: 11px; }
+      .cover-topbar .tb-right { font-size: 10px; gap: 10px; }
+      .cover-calligraphy { letter-spacing: 6px; }
+      .cover-names { font-size: clamp(16px, 5vw, 22px); letter-spacing: 4px; }
+      .cover-date { font-size: 12px; letter-spacing: 4px; }
+      .cover-date .line { width: 20px; margin: 0 6px; }
+      .cover-content { bottom: 30px; padding: 14px 18px 12px; width: 85%; }
+      .open-btn { padding: 7px 28px; font-size: 11px; }
+
+      .declaration-text { font-size: clamp(15px, 4.5vw, 20px); }
+      .declaration-sub { font-size: 12px; }
+
+      .story-container { padding-right: 6px; }
+      .quiz-card { padding: 30px 20px 24px; min-height: 260px; }
+      .quiz-card .qc-question { font-size: 17px; min-height: 50px; }
+      .qc-option { padding: 12px 14px; font-size: 14px; }
+      .qc-option .qco-letter { width: 22px; height: 22px; line-height: 22px; font-size: 12px; margin-right: 8px; }
+      .quiz-card .qc-btn { padding: 10px 32px; font-size: 13px; }
+
+      .mole-container { max-width: 380px; }
+      .mole-grid { gap: 10px; }
+      .mole-hole .mh-bg { font-size: 32px; }
+      .mole-hole .mh-mole img { width: 75%; height: auto; }
+      .mole-header .mh-item { padding: 8px 12px; min-width: 70px; }
+      .mole-header .mh-value { font-size: 20px; }
+      .mole-btn { padding: 12px 36px; font-size: 14px; }
+
+      .letter-wrap { width: 92%; }
+      .letter-card { padding: 24px 18px; }
+      .letter-card .letter-heading { font-size: 18px; }
+      .letter-card .letter-body { font-size: 13px; line-height: 2; }
+      .letter-card .letter-sign { font-size: 12px; }
+      .letter-card .wax-seal { width: 32px; height: 32px; font-size: 14px; bottom: -16px; right: 20px; }
+      .letter-envelope .stamp { font-size: 36px; }
+      .letter-envelope .envelope-text { font-size: 11px; letter-spacing: 6px; }
+
+      .counter-detail { gap: 16px; margin-top: 30px; }
+      .counter-detail .cd-num { font-size: 22px; }
+      .counter-detail .cd-label { font-size: 10px; }
+      .counter-date-start { font-size: 11px; margin-top: 30px; }
+
+      .final-heart { margin-bottom: 20px; }
+      .final-sub { font-size: 13px; }
+      .final-flowers { font-size: 18px; letter-spacing: 8px; }
+
+      .lightbox img { max-width: 95vw; max-height: 80vh; }
+      .lightbox .lb-close { top: 12px; right: 12px; width: 34px; height: 34px; font-size: 14px; }
+
+      .upload-modal .modal-box { padding: 28px 20px; }
+      .upload-area { height: 110px; }
+      .upload-area .up-icon { font-size: 26px; }
+      .upload-modal h3 { font-size: 14px; }
+      .upload-modal p { font-size: 12px; }
+    }
+
+    /* 超小屏（iPhone SE等） */
+    @media (max-width: 374px) {
+      .cover-topbar .tb-right { font-size: 9px; gap: 6px; }
+      .cover-calligraphy { font-size: clamp(36px, 12vw, 48px); }
+      .cover-names { font-size: clamp(14px, 4.5vw, 18px); }
+      .mole-container { max-width: 300px; }
+      .mole-grid { gap: 8px; }
+      .mole-hole .mh-bg { font-size: 26px; }
+      .mole-hole .mh-mole img { width: 70%; height: auto; }
+      .mole-header .mh-item { padding: 6px 10px; min-width: 60px; }
+      .mole-header .mh-value { font-size: 18px; }
+      .mole-btn { padding: 10px 30px; font-size: 13px; }
+      .letter-card { padding: 20px 14px; }
+      .letter-card .letter-body { font-size: 12px; }
+      .quiz-card { padding: 24px 16px 20px; min-height: 240px; }
+      .quiz-card .qc-question { font-size: 15px; }
+      .qc-option { padding: 10px 12px; font-size: 13px; }
+      .qc-option .qco-letter { width: 20px; height: 20px; line-height: 20px; font-size: 11px; margin-right: 6px; }
+      .quiz-card .qc-btn { padding: 8px 28px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 花瓣 -->
+<div class="petals-container" id="petalsContainer"></div>
+
+<!-- 音乐 -->
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()">♪</button>
+
+<!-- 页码指示器 -->
+<div class="page-indicator" id="pageIndicator"></div>
+
+<!-- ===== 全屏滚动容器 ===== -->
+<div class="scroll-container" id="scrollContainer">
+  <div class="scroll-wrapper" id="scrollWrapper">
+
+    <!-- ============ 第1页：封面（新样式） ============ -->
+    <section class="section" id="sec-cover">
+      <div class="cover-bg">
+        <div class="photo-placeholder" id="coverPhoto">
+          <span>💑</span>
+          <img id="coverPhotoImg" src="" alt="点击上传背景照片">
+        </div>
+      </div>
+      <div class="cover-overlay"></div>
+
+      <!-- 顶部导航栏 -->
+      <div class="cover-topbar">
+        <div class="tb-left">✦ 520 专 属</div>
+        <div class="tb-right">
+          <span>📸 回忆</span>
+          <span>💌 情书</span>
+          <span>💗 告白</span>
+        </div>
+      </div>
+
+      <!-- 中央内容 -->
+      <div class="cover-content">
+        <div class="cover-ornament">✦ ✦ ✦</div>
+        <div class="cover-calligraphy">
+          相 爱
+          <span class="small">记</span>
+        </div>
+        <div class="cover-names">
+          <span id="nameA">我</span>
+          <span class="heart-icon">♥</span>
+          <span id="nameB">你</span>
+        </div>
+        <div class="cover-date">
+          <span class="line"></span>
+          2025 · 8 · 18
+          <span class="line"></span>
+        </div>
+        <button class="open-btn" onclick="goToPage(1)">开 启</button>
+      </div>
+    </section>
+
+    <!-- ============ 第2页：爱情宣言 ============ -->
+    <section class="section" id="sec-declaration">
+      <div class="deco-flower tl">🌸</div>
+      <div class="deco-flower br">🌺</div>
+      <div class="declaration-content">
+        <div class="declaration-title anim-item">✦ 爱 的 宣 言 ✦</div>
+        <div class="declaration-text anim-item">
+          遇见你之前，我从未想过<br>
+          世间竟有如此<span class="highlight">美好的你</span><br><br>
+          从今以后<br>
+          愿我们相亲相爱<br>
+          度过<span class="highlight">幸福美好</span>的<span class="highlight">一生</span>
+        </div>
+        <div class="declaration-divider anim-item"></div>
+        <div class="declaration-sub anim-item">
+          有些人，一旦遇见，便是一生<br>
+          有些心动，一旦开始，便覆水难收
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 第3页：逐题问答 ============ -->
+    <section class="section" id="sec-story">
+      <div class="story-container" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div class="story-title">
+          ✦ 关 于 我 们 ✦
+          <div class="sub">一题一题来，写下你的答案吧 💕</div>
+        </div>
+        <div class="quiz-container" id="quizContainer">
+          <!-- 进度 -->
+          <div class="quiz-progress" id="quizProgress">
+            <div class="qp-bar"><div class="qp-fill" id="qpFill" style="width:0%"></div></div>
+            <div class="qp-label" id="qpLabel">1 / 10</div>
+          </div>
+          <!-- 问题卡片 -->
+          <div class="quiz-card" id="quizCard">
+            <div class="qc-slide" id="quizSlide">
+              <div class="qc-number" id="qcNumber">1</div>
+              <div class="qc-question" id="qcQuestion">加载中...</div>
+              <div class="qc-options" id="qcOptions">
+                <!-- 由JS生成 -->
+              </div>
+              <div class="qc-feedback" id="qcFeedback"></div>
+              <button class="qc-btn" id="qcBtn" onclick="onQuizBtnClick()" disabled>确 认 选 择</button>
+              <!-- 完成状态 -->
+              <div class="qc-done" id="qcDone">
+                <div class="check">🎉</div>
+                <div class="check-label">答对了！</div>
+              </div>
+            </div>
+            <!-- 全部完成 -->
+            <div class="quiz-complete" id="quizComplete">
+              <div class="qc-big-icon">🎉</div>
+              <div class="qc-title">全都答完啦！</div>
+              <div class="qc-sub">每一题都是我们的甜蜜回忆 ❤️</div>
+            </div>
+            <!-- 奖励展示 -->
+            <div class="quiz-reward" id="quizReward">
+              <div class="qr-label">🎁 给你的奖励</div>
+              <div class="qr-img-wrap"><img id="qrImg" src="" alt="奖励"></div>
+              <button class="qr-btn" onclick="closeReward()">下 一 题 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 第4页：打地鼠游戏 ============ -->
+    <section class="section" id="sec-gallery">
+      <div class="mole-container">
+        <div class="mole-title">💥 暴 打 钟 嘉 豪 💥</div>
+        <div class="mole-header">
+          <div class="mh-item">
+            <div class="mh-label">得 分</div>
+            <div class="mh-value" id="moleScore">0</div>
+          </div>
+          <div class="mh-item">
+            <div class="mh-label">时 间</div>
+            <div class="mh-value time" id="moleTime">30</div>
+          </div>
+          <div class="mh-item">
+            <div class="mh-label">最 高</div>
+            <div class="mh-value" id="moleBest">0</div>
+          </div>
+        </div>
+        <div class="mole-grid" id="moleGrid">
+          <!-- 9个洞由JS生成 -->
+        </div>
+        <button class="mole-btn" id="moleBtn" onclick="startMoleGame()">开 始 游 戏</button>
+        <div class="mole-end" id="moleEnd">
+          <div class="me-icon">🎯</div>
+          <div class="me-title">游戏结束！</div>
+          <div class="me-score" id="moleFinalScore">0</div>
+          <div class="me-sub" id="moleFinalMsg">再玩一次吧 💕</div>
+          <button class="me-btn" onclick="startMoleGame()">再 玩 一 次</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 第5页：情书 ============ -->
+    <section class="section" id="sec-letter">
+      <div class="letter-wrap">
+        <div class="letter-envelope anim-item">
+          <span class="stamp">✉️</span>
+          <div class="envelope-text">✦ 写 给 你 的 信 ✦</div>
+        </div>
+        <div class="letter-card anim-item" id="letterCard">
+          <div class="letter-heading">致 最 爱 的 你</div>
+          <div class="letter-deco">♡ — ♥ — ♡</div>
+          <div class="letter-body" id="letterBody">
+            <!-- 由JS生成 -->
+          </div>
+          <div class="letter-sign" id="letterSign">
+            —— 永远爱你的 我
+          </div>
+          <div class="wax-seal">♥</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 第6页：在一起的日子 ============ -->
+    <section class="section" id="sec-counter">
+      <div class="counter-content">
+        <div class="counter-label anim-item">✦ 在 一 起 ✦</div>
+        <div class="counter-days anim-item" id="counterDays">0</div>
+        <div class="counter-unit anim-item">天</div>
+        <div class="counter-detail anim-item">
+          <div class="cd-item">
+            <div class="cd-num" id="cdHours">0</div>
+            <div class="cd-label">小时</div>
+          </div>
+          <div class="cd-item">
+            <div class="cd-num" id="cdMinutes">0</div>
+            <div class="cd-label">分钟</div>
+          </div>
+          <div class="cd-item">
+            <div class="cd-num" id="cdSeconds">0</div>
+            <div class="cd-label">秒</div>
+          </div>
+        </div>
+        <div class="counter-date-start anim-item" id="counterStartDate">
+          2025.08.18 — 至今
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 第7页：最终告白 ============ -->
+    <section class="section" id="sec-final">
+      <div class="final-content">
+        <span class="final-heart anim-item">♥</span>
+        <div class="final-text anim-item">
+          <span class="name" id="finalName">宝宝</span>，<br>
+          520快乐！
+        </div>
+        <div class="final-sub anim-item">
+          我爱你，不止今天，而是每一天
+        </div>
+        <div class="final-flowers anim-item">🌸 🌹 💐 🌺 🌷</div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- 灯箱 -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lb-close" onclick="closeLightbox()">✕</button>
+  <img id="lbImg" src="" alt="">
+</div>
+
+<!-- 上传弹窗 -->
+<div class="upload-modal" id="uploadModal">
+  <div class="modal-box">
+    <h3>📷 上传照片</h3>
+    <p>选择一张你们的美好瞬间</p>
+    <label class="upload-area" id="uploadArea">
+      <span class="up-icon">📁</span>
+      <span>点击选择照片</span>
+      <input type="file" accept="image/*" id="fileInput" onchange="handleUpload(event)">
+    </label>
+    <button class="modal-close-btn" onclick="closeUploadModal()">关闭</button>
+  </div>
+</div>
+
+<script>
+// ====================================================================
+// ★★★ 配置区 ★★★ —— 在这里修改你们的信息！
+// ====================================================================
+const CONFIG = {
+  // 名字
+  nameA: '钟嘉豪',          // 你的名字
+  nameB: '简梦玥',          // 她的名字
+
+  // 在一起的起始日期
+  startDate: '2025-08-18',
+
+  // 情书内容
+  letterParagraphs: [
+    '遇见你，是我一生中最美好的意外。',
+    '每一次的争吵只为了更好的我们，作为对抗路情侣的我们，吵不好那就来干一架！！！',
+    '从夏季开始的我们，已经轮了一圈，到了一年春，谢谢你这一轮的付出，你的爱很浓厚',
+    '520，不只是今天，而是我想要爱你的每一天。'
+  ],
+  letterSign: '钟嘉豪',     // 落款
+
+  // 问答互动（选择题模式，每道4个选项）
+  qaItems: [
+    {
+      question: '我们相识是在哪里？',
+      options: ['雪山上 ', '咖啡馆里 ☕', '篝火晚会', '某个偶然的场合 ✨'],
+      answer: 2 
+    },
+    {
+      question: '到了520这一天，是我们在一起的第几天？',
+      options: ['255天', '262天', '300天', '276天'],
+      answer: 3
+    },
+    {
+      question: '你有多爱我？',
+      options: ['爱的', '很爱的', '最爱的', '宇宙第一超级爱'],
+      answer: 3
+    },
+  ],
+
+  // 照片墙数据（emoji占位、标签、入场效果类型）
+  galleryPhotos: [
+    { emoji: '💑', label: '我们的合照', row: 'row1', anim: 'zoom-in' },
+    { emoji: '🌹', label: '浪漫时刻', row: 'row1', anim: 'from-right' },
+    { emoji: '🎂', label: '生日快乐', row: 'row1', anim: 'from-right' },
+    { emoji: '✈️', label: '一起去旅行', row: 'row2', anim: 'from-left' },
+    { emoji: '🎬', label: '电影之夜', row: 'row2', anim: 'zoom-in' },
+    { emoji: '🎄', label: '圣诞快乐', row: 'row2', anim: 'from-right' },
+    { emoji: '🌸', label: '春天花会开', row: 'row3', anim: 'from-left' },
+    { emoji: '🌊', label: '海边吹风', row: 'row3', anim: 'rotate-in' },
+    { emoji: '🌅', label: '一起看日落', row: 'row4', anim: 'zoom-in' },
+    { emoji: '🎉', label: '纪念日快乐', row: 'row5', anim: 'from-left' },
+    { emoji: '🏡', label: '未来的家', row: 'row5', anim: 'from-right' },
+  ],
+};
+
+// ====================================================================
+// 全局变量
+// ====================================================================
+let currentPage = 0;
+const totalSections = 7;
+let isAnimating = false;
+let touchStartY = 0;
+let uploadingTarget = null;   // 当前上传的目标 key
+
+// ====================================================================
+// 初始化
+// ====================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  // 确保从封面开始
+  const wrapper = document.getElementById('scrollWrapper');
+  if (wrapper) wrapper.style.transform = 'translateY(0)';
+
+  applyConfig();
+  buildPageIndicator();
+  buildQuiz();
+  initMoleGame();
+  buildPetals();
+  initCounter();
+  initScrollObserver();
+  initTouchEvents();
+  initKeyboardNav();
+  restorePhotos();
+});
+
+// ====================================================================
+// 应用配置
+// ====================================================================
+function applyConfig() {
+  document.getElementById('nameA').textContent = CONFIG.nameA;
+  document.getElementById('nameB').textContent = CONFIG.nameB;
+  document.getElementById('finalName').textContent = CONFIG.nameB;
+  document.getElementById('letterSign').textContent = `—— 永远爱你的 ${CONFIG.letterSign}`;
+
+  // 情书
+  const body = document.getElementById('letterBody');
+  body.innerHTML = CONFIG.letterParagraphs.map(p => `<p>${p}</p>`).join('');
+
+  // 日期
+  const d = new Date(CONFIG.startDate);
+  document.getElementById('counterStartDate').textContent =
+    `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} — 至今`;
+}
+
+// ====================================================================
+// 页码指示器
+// ====================================================================
+function buildPageIndicator() {
+  const el = document.getElementById('pageIndicator');
+  for (let i = 0; i < totalSections; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goToPage(i);
+    el.appendChild(dot);
+  }
+}
+function updateIndicator() {
+  document.querySelectorAll('.page-indicator .dot').forEach((d, i) => {
+    d.classList.toggle('active', i === currentPage);
+  });
+}
+
+// ====================================================================
+// 页面跳转
+// ====================================================================
+function goToPage(idx) {
+  if (isAnimating || idx < 0 || idx >= totalSections) return;
+  isAnimating = true;
+  currentPage = idx;
+  const wrapper = document.getElementById('scrollWrapper');
+  wrapper.style.transform = `translateY(-${idx * 100}vh)`;
+  updateIndicator();
+  setTimeout(() => { isAnimating = false; }, 950);
+  // 触发当前页动画
+  triggerPageAnimations(idx);
+}
+
+// ====================================================================
+// 触摸滑动翻页（带视觉拖拽反馈）
+// ====================================================================
+function initTouchEvents() {
+  const container = document.getElementById('scrollContainer');
+  const wrapper = document.getElementById('scrollWrapper');
+  let isDragging = false;
+
+  container.addEventListener('touchstart', (e) => {
+    // 如果触摸在可滚动的内部容器上，不拦截（让它自然滚动）
+    const scrollable = e.target.closest('.story-container, .gallery-container');
+    if (scrollable) {
+      // 记录但不启用拖拽翻页
+      touchStartY = null;
+      return;
+    }
+    touchStartY = e.touches[0].clientY;
+    isDragging = false;
+  }, { passive: true });
+
+  container.addEventListener('touchmove', (e) => {
+    if (touchStartY === null || isAnimating) return;
+    const dy = e.touches[0].clientY - touchStartY;
+    if (Math.abs(dy) > 10) {
+      isDragging = true;
+      const maxDrag = window.innerHeight * 0.15;
+      const offset = Math.max(-maxDrag, Math.min(maxDrag, dy * 0.3));
+      wrapper.style.transition = 'none';
+      wrapper.style.transform = `translateY(calc(-${currentPage * 100}vh + ${offset}px))`;
+    }
+  }, { passive: true });
+
+  container.addEventListener('touchend', (e) => {
+    if (touchStartY === null || !isDragging) {
+      touchStartY = null;
+      isDragging = false;
+      wrapper.style.transition = '';
+      return;
+    }
+    const dy = touchStartY - e.changedTouches[0].clientY;
+    wrapper.style.transition = '';
+    if (Math.abs(dy) > 50) {
+      if (dy > 0) goToPage(currentPage + 1);
+      else goToPage(currentPage - 1);
+    } else {
+      wrapper.style.transform = `translateY(-${currentPage * 100}vh)`;
+    }
+    isDragging = false;
+    touchStartY = null;
+  }, { passive: true });
+
+  // 滚轮
+  let wheelTimer = null;
+  container.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (wheelTimer) return;
+    wheelTimer = setTimeout(() => { wheelTimer = null; }, 1200);
+    if (e.deltaY > 30) goToPage(currentPage + 1);
+    else if (e.deltaY < -30) goToPage(currentPage - 1);
+  }, { passive: false });
+}
+
+// ====================================================================
+// 键盘
+// ====================================================================
+function initKeyboardNav() {
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); goToPage(currentPage + 1); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); goToPage(currentPage - 1); }
+    if (e.key === 'Escape') closeLightbox();
+  });
+}
+
+// ====================================================================
+// 滚动动画观察者
+// ====================================================================
+function initScrollObserver() {
+  // 初始触发第1页
+  setTimeout(() => triggerPageAnimations(0), 300);
+}
+function triggerPageAnimations(pageIdx) {
+  const sections = document.querySelectorAll('.section');
+  const sec = sections[pageIdx];
+  if (!sec) return;
+  const items = sec.querySelectorAll('.anim-item, .anim-photo');
+  items.forEach((el, i) => {
+    setTimeout(() => el.classList.add('shown'), i * 120);
+  });
+}
+
+// ====================================================================
+// 逐题选择题闯关（刷新重置，不保存）
+// ====================================================================
+let quizIndex = 0;
+let quizAnswers = {};  // 当前会话的答案，刷新清空
+const TOTAL_QA = CONFIG.qaItems.length;
+let selectedOption = -1;
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+function buildQuiz() {
+  // 每次刷新重新开始
+  quizAnswers = {};
+  quizIndex = 0;
+  showQuestion(0);
+}
+
+function showQuestion(index) {
+  const slide = document.getElementById('quizSlide');
+  const number = document.getElementById('qcNumber');
+  const question = document.getElementById('qcQuestion');
+  const options = document.getElementById('qcOptions');
+  const btn = document.getElementById('qcBtn');
+  const done = document.getElementById('qcDone');
+  const complete = document.getElementById('quizComplete');
+  const fill = document.getElementById('qpFill');
+  const label = document.getElementById('qpLabel');
+
+  done.style.display = 'none';
+  complete.classList.remove('show');
+  document.getElementById('quizReward').classList.remove('show');
+  document.getElementById('quizSlide').style.display = '';
+  selectedOption = -1;
+
+  // 重置反馈
+  const feedEl = document.getElementById('qcFeedback');
+  feedEl.className = 'qc-feedback';
+  feedEl.textContent = '';
+
+  const hasAnswer = quizAnswers[index] !== undefined;
+
+  if (hasAnswer) {
+    btn.textContent = '查 看 奖 励 🎁';
+    btn.disabled = false;
+  } else {
+    btn.textContent = '确 认 选 择';
+    btn.disabled = true;
+  }
+
+  // 动画过渡
+  slide.classList.remove('show', 'enter');
+  slide.classList.add('exit');
+  setTimeout(() => {
+    number.textContent = index + 1;
+    question.textContent = CONFIG.qaItems[index].question;
+
+    // 生成选项（清理旧样式）
+    options.innerHTML = '';
+    document.querySelectorAll('.qc-option').forEach(el => el.className = 'qc-option');
+    CONFIG.qaItems[index].options.forEach((opt, oi) => {
+      const div = document.createElement('div');
+      div.className = 'qc-option' + (hasAnswer && quizAnswers[index] === oi ? ' selected' : '');
+      div.innerHTML = `<span class="qco-letter">${LETTERS[oi]}</span><span class="qco-text">${opt}</span>`;
+      div.onclick = () => selectOption(oi, hasAnswer);
+      options.appendChild(div);
+    });
+
+    slide.classList.remove('exit');
+    slide.classList.add('enter');
+    setTimeout(() => { slide.classList.add('show'); }, 30);
+  }, 300);
+
+  const progress = ((index + 1) / TOTAL_QA) * 100;
+  fill.style.width = progress + '%';
+  label.textContent = `${index + 1} / ${TOTAL_QA}`;
+}
+
+function selectOption(index, hasAnswer) {
+  if (hasAnswer) return;  // 已答不可改
+  selectedOption = index;
+  document.querySelectorAll('.qc-option').forEach((el, i) => {
+    el.classList.toggle('selected', i === index);
+  });
+  document.getElementById('qcBtn').disabled = false;
+}
+
+function onQuizBtnClick() {
+  if (quizAnswers[quizIndex] !== undefined) {
+    showReward();
+    return;
+  }
+  submitAnswer();
+}
+
+function submitAnswer() {
+  if (selectedOption < 0) return;
+
+  const correctIdx = CONFIG.qaItems[quizIndex].answer;
+  const feedback = document.getElementById('qcFeedback');
+  const done = document.getElementById('qcDone');
+  const btn = document.getElementById('qcBtn');
+
+  document.querySelectorAll('.qc-option').forEach(el => {
+    el.classList.remove('wrong', 'shake', 'correct');
+  });
+
+  if (selectedOption === correctIdx) {
+    quizAnswers[quizIndex] = selectedOption;
+    document.querySelectorAll('.qc-option')[selectedOption].classList.add('correct');
+    feedback.className = 'qc-feedback show correct';
+    feedback.textContent = '✅ 答对了！';
+    done.style.display = 'flex';
+    btn.textContent = '查 看 奖 励 🎁';
+    btn.disabled = false;
+  } else {
+    const wrongEl = document.querySelectorAll('.qc-option')[selectedOption];
+    wrongEl.classList.add('wrong', 'shake');
+    feedback.className = 'qc-feedback show wrong';
+    feedback.textContent = '❌ 不对哦，再选选看～';
+    btn.disabled = true;
+    document.querySelectorAll('.qc-option').forEach((el, i) => {
+      if (i === selectedOption) return;
+      el.onclick = () => selectOption(i, false);
+    });
+    setTimeout(() => wrongEl.classList.remove('shake'), 500);
+  }
+}
+
+function showReward() {
+  const slide = document.getElementById('quizSlide');
+  const reward = document.getElementById('quizReward');
+  const img = document.getElementById('qrImg');
+  const wrap = reward.querySelector('.qr-img-wrap');
+  const btn = reward.querySelector('.qr-btn');
+
+  const qIdx = quizIndex;
+  const isVideo = qIdx === 2; // 第3题(索引2)用视频
+  const isLast = qIdx >= TOTAL_QA - 1; // 最后一题
+
+  if (isVideo) {
+    wrap.innerHTML = `<video src="images/l3.mp4" controls autoplay style="width:100%;max-height:42vh;object-fit:contain;display:block;border-radius:12px"></video>`;
+  } else {
+    wrap.innerHTML = `<img id="qrImg" src="images/l${qIdx + 1}.jpg" alt="奖励" style="width:100%;max-height:42vh;object-fit:contain;display:block">`;
+  }
+
+  // 最后一题按钮改为"答题完毕"
+  btn.textContent = isLast ? '答 题 完 毕 🎉' : '下 一 题 →';
+  btn.onclick = isLast ? showQuizComplete : closeReward;
+
+  slide.style.display = 'none';
+  reward.classList.add('show');
+}
+
+function closeReward() {
+  const reward = document.getElementById('quizReward');
+  const wrap = reward.querySelector('.qr-img-wrap');
+  // 恢复为img容器
+  wrap.innerHTML = `<img id="qrImg" src="" alt="奖励" style="width:100%;display:block">`;
+  reward.classList.remove('show');
+  goNext();
+}
+
+function goNext() {
+  const reward = document.getElementById('quizReward');
+  reward.classList.remove('show');
+
+  const next = quizIndex + 1;
+  if (next >= TOTAL_QA) { showQuizComplete(); return; }
+
+  // 恢复答题界面
+  document.getElementById('quizSlide').style.display = '';
+
+  quizIndex = next;
+  showQuestion(next);
+}
+
+function showQuizComplete() {
+  const slide = document.getElementById('quizSlide');
+  const complete = document.getElementById('quizComplete');
+  const reward = document.getElementById('quizReward');
+  const fill = document.getElementById('qpFill');
+  const label = document.getElementById('qpLabel');
+  slide.style.display = 'none';
+  // 暂停并隐藏视频，防止后台继续播放声音
+  const video = reward.querySelector('video');
+  if (video) { video.pause(); video.src = ''; }
+  reward.classList.remove('show');
+  complete.classList.add('show');
+  fill.style.width = '100%';
+  label.textContent = `${TOTAL_QA} / ${TOTAL_QA} ✓`;
+}
+
+// ====================================================================
+// 打地鼠游戏
+// ====================================================================
+let moleGameRunning = false;
+let moleScore = 0;
+let moleTimeLeft = 30;
+let moleTimer = null;
+let moleSpawnTimer = null;
+let moleCurrentHole = -1;
+
+function initMoleGame() {
+  const grid = document.getElementById('moleGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const hole = document.createElement('div');
+    hole.className = 'mole-hole';
+    hole.dataset.index = i;
+    hole.innerHTML = `
+      <div class="mh-bg">🕳️</div>
+      <div class="mh-mole" onclick="hitMole(event, ${i})">
+        <img src="${MOLE_IMG}" alt="地鼠" style="width:80%;height:auto;pointer-events:none">
+      </div>
+    `;
+    grid.appendChild(hole);
+  }
+  // 恢复最高分
+  document.getElementById('moleBest').textContent = localStorage.getItem('moleBestScore') || '0';
+}
+
+function startMoleGame() {
+  if (moleGameRunning) return;
+  moleGameRunning = true;
+  moleScore = 0;
+  moleTimeLeft = 30;
+
+  document.getElementById('moleScore').textContent = '0';
+  document.getElementById('moleTime').textContent = '30';
+  document.getElementById('moleEnd').classList.remove('show');
+  document.getElementById('moleBtn').textContent = '游 戏 中...';
+  document.getElementById('moleBtn').style.opacity = '0.4';
+
+  document.querySelectorAll('.mole-hole').forEach(h => h.classList.remove('active', 'hit'));
+
+  // 倒计时
+  moleTimer = setInterval(() => {
+    moleTimeLeft--;
+    document.getElementById('moleTime').textContent = moleTimeLeft;
+    if (moleTimeLeft <= 0) endMoleGame();
+  }, 1000);
+
+  spawnMole();
+}
+
+function spawnMole() {
+  if (!moleGameRunning) return;
+
+  // 隐藏当前地鼠
+  if (moleCurrentHole >= 0) {
+    document.querySelectorAll('.mole-hole')[moleCurrentHole]?.classList.remove('active');
+  }
+
+  // 随机选一个洞
+  let next;
+  do {
+    next = Math.floor(Math.random() * 9);
+  } while (next === moleCurrentHole);
+  moleCurrentHole = next;
+
+  document.querySelectorAll('.mole-hole')[next].classList.add('active');
+
+  // 速度随得分增加
+  const speed = Math.max(600, 1800 - moleScore * 30);
+  moleSpawnTimer = setTimeout(spawnMole, speed);
+}
+
+function hitMole(event, index) {
+  event.stopPropagation();
+  if (!moleGameRunning) return;
+  if (index !== moleCurrentHole) return;
+
+  moleScore++;
+  document.getElementById('moleScore').textContent = moleScore;
+
+  const hole = document.querySelectorAll('.mole-hole')[index];
+  hole.classList.add('hit', 'active');  // 保持 active 以显示击中图
+  clearTimeout(moleSpawnTimer);
+  moleCurrentHole = -1;
+
+  // 替换为击中图片 lsa.png
+  const img = hole.querySelector('.mh-mole img');
+  if (img) img.src = 'images/lsa.png';
+
+  // 添加"啊"飘字特效
+  const ah = document.createElement('div');
+  ah.className = 'hit-feedback';
+  ah.textContent = '啊！';
+  hole.appendChild(ah);
+  setTimeout(() => ah.remove(), 700);
+
+  setTimeout(() => {
+    // 恢复原图，隐藏洞口
+    if (img) img.src = MOLE_IMG;
+    hole.classList.remove('active');
+    if (moleGameRunning) spawnMole();
+  }, 500);
+}
+
+function endMoleGame() {
+  moleGameRunning = false;
+  clearInterval(moleTimer);
+  clearTimeout(moleSpawnTimer);
+
+  document.querySelectorAll('.mole-hole').forEach(h => h.classList.remove('active'));
+  document.getElementById('moleBtn').textContent = '开 始 游 戏';
+  document.getElementById('moleBtn').style.opacity = '1';
+
+  // 最高分
+  const best = parseInt(localStorage.getItem('moleBestScore') || '0');
+  if (moleScore > best) {
+    localStorage.setItem('moleBestScore', String(moleScore));
+    document.getElementById('moleBest').textContent = moleScore;
+  }
+
+  document.getElementById('moleFinalScore').textContent = moleScore + ' 分';
+  const msgs = ['好棒！继续加油 💪', '太厉害了！🎉', '你是打地鼠冠军！🏆', '再来一次吧 💕'];
+  const idx = moleScore >= 20 ? 2 : moleScore >= 10 ? 1 : moleScore >= 5 ? 0 : 3;
+  document.getElementById('moleFinalMsg').textContent = msgs[idx];
+  document.getElementById('moleEnd').classList.add('show');
+}
+
+const MOLE_IMG = 'images/ls.png'; // 地鼠图片文件
+
+// ====================================================================
+// 照片点击逻辑：有图看大图，无图则上传
+// ====================================================================
+function onPhotoClick(el) {
+  const key = el.dataset.key;
+  const photos = JSON.parse(localStorage.getItem('love520Photos') || '{}');
+  if (photos[key]) {
+    openLightbox(photos[key]);
+  } else {
+    openUploadModal(key);
+  }
+}
+
+// ====================================================================
+// 灯箱（支持触摸下滑关闭）
+// ====================================================================
+function openLightbox(src) {
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lbImg');
+  img.src = src;
+  img.style.animation = 'none';
+  img.offsetHeight;
+  img.style.animation = 'lbZoom 0.5s cubic-bezier(0.175,0.885,0.32,1.275) forwards';
+  lb.classList.add('show');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('show');
+}
+
+// 灯箱触摸滑动关闭
+document.getElementById('lightbox')?.addEventListener('touchstart', (e) => {
+  window._lbTouchY = e.touches[0].clientY;
+}, { passive: true });
+document.getElementById('lightbox')?.addEventListener('touchend', (e) => {
+  const dy = e.changedTouches[0].clientY - (window._lbTouchY || 0);
+  if (dy > 80) closeLightbox();  // 下滑关闭
+}, { passive: true });
+
+// ====================================================================
+// 上传弹窗
+// ====================================================================
+function openUploadModal(key) {
+  uploadingTarget = key;
+  document.getElementById('uploadModal').classList.add('show');
+}
+function closeUploadModal() {
+  document.getElementById('uploadModal').classList.remove('show');
+  document.getElementById('fileInput').value = '';
+}
+function handleUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const dataUrl = ev.target.result;
+    const photos = JSON.parse(localStorage.getItem('love520Photos') || '{}');
+    photos[uploadingTarget] = dataUrl;
+    localStorage.setItem('love520Photos', JSON.stringify(photos));
+    applyPhoto(uploadingTarget, dataUrl);
+    closeUploadModal();
+  };
+  reader.readAsDataURL(file);
+}
+
+// ====================================================================
+// 恢复照片
+// ====================================================================
+function restorePhotos() {
+  const photos = JSON.parse(localStorage.getItem('love520Photos') || '{}');
+  Object.entries(photos).forEach(([key, src]) => applyPhoto(key, src));
+  // 封面照片
+  if (photos['cover']) {
+    const img = document.getElementById('coverPhotoImg');
+    img.src = photos['cover'];
+    img.style.display = 'block';
+    document.querySelector('#coverPhoto span').style.display = 'none';
+  }
+}
+function applyPhoto(key, src) {
+  const el = document.querySelector(`[data-key="${key}"]`);
+  if (!el) return;
+  const img = el.querySelector('img');
+  const placeholder = el.querySelector('.placeholder');
+  if (img) { img.src = src; img.style.display = 'block'; }
+  if (placeholder) placeholder.style.display = 'none';
+}
+
+// ====================================================================
+// 在一起天数计数器
+// ====================================================================
+function initCounter() {
+  const start = new Date(CONFIG.startDate);
+  function update() {
+    const now = new Date();
+    const diff = now - start;
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const minutes = Math.floor((diff % 3600000) / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
+    document.getElementById('counterDays').textContent = days.toLocaleString();
+    document.getElementById('cdHours').textContent = hours;
+    document.getElementById('cdMinutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('cdSeconds').textContent = String(seconds).padStart(2, '0');
+  }
+  update();
+  setInterval(update, 1000);
+}
+
+// ====================================================================
+// 花瓣飘落
+// ====================================================================
+function buildPetals() {
+  const container = document.getElementById('petalsContainer');
+  const petalChars = ['🌸', '🌺', '🩷', '✿', '❀'];
+  // 根据屏幕宽度调整花瓣数量和大小，小屏少些避免卡顿
+  const w = window.innerWidth;
+  const count = w < 480 ? 10 : w < 768 ? 14 : 18;
+  const maxSize = w < 480 ? 10 : w < 768 ? 12 : 14;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = petalChars[Math.floor(Math.random() * petalChars.length)];
+    p.style.left = Math.random() * 100 + '%';
+    p.style.fontSize = (10 + Math.random() * maxSize) + 'px';
+    // 小屏动画更短更快，减少性能开销
+    const duration = w < 480 ? 5 + Math.random() * 5 : w < 768 ? 6 + Math.random() * 7 : 8 + Math.random() * 10;
+    const delay = Math.random() * (w < 480 ? 8 : 15);
+    p.style.animationDuration = duration + 's';
+    p.style.animationDelay = delay + 's';
+    container.appendChild(p);
+  }
+}
+
+// ====================================================================
+// 音乐
+// ====================================================================
+let audioCtx = null, isPlaying = false, melodyTimer = null;
+function toggleMusic() {
+  const btn = document.getElementById('musicBtn');
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (isPlaying) {
+    audioCtx.suspend(); isPlaying = false;
+    btn.classList.remove('playing'); btn.textContent = '♪';
+    clearInterval(melodyTimer); melodyTimer = null;
+  } else {
+    audioCtx.resume(); isPlaying = true;
+    btn.classList.add('playing'); btn.textContent = '♫';
+    playMelody();
+  }
+}
+function playMelody() {
+  if (melodyTimer) return;
+  const notes = [523,587,659,698,784,880,784,698,659,587,523,440,392,440,523,587];
+  let idx = 0;
+  function tick() {
+    if (!isPlaying) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = notes[idx % notes.length];
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+      idx++;
+    } catch(e) {}
+  }
+  tick();
+  melodyTimer = setInterval(tick, 420);
+}
+
+// ====================================================================
+// 封面照片点击上传/更换
+// ====================================================================
+document.getElementById('coverPhoto')?.addEventListener('click', () => {
+  uploadingTarget = 'cover';
+  document.getElementById('uploadModal').classList.add('show');
+});
+
+// 顶部导航栏点击跳页
+document.querySelectorAll('.tb-right span').forEach((el, i) => {
+  const targets = [3, 4, 6];  // 对应照片墙、情书、告白页
+  el.addEventListener('click', () => goToPage(targets[i] || 1));
+});
+
+// 自动播放音乐（首次交互后）
+document.addEventListener('click', () => {
+  if (!audioCtx) toggleMusic();
+}, { once: true });
+</script>
+</body>
+</html>
